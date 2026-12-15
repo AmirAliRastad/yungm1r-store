@@ -3,12 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YUNG M1R</title>
-<meta name="description" content="Yung M1r — Trust CD out now.">
-<meta property="og:image" content="/cover.jpg">
+<title>YUNG M1R — TRUST</title>
+<meta name="description" content="Yung M1R — Trust, out now on CD.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yungm1r-store.vercel.app/">
+<meta property="og:title" content="YUNG M1R — TRUST">
+<meta property="og:description" content="Out now on CD.">
+<meta property="og:image" content="https://yungm1r-store.vercel.app/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yungm1r-store.vercel.app/cover.jpg">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { background: #000; color: #fff; }
+  html, body { background: #000; color: #fff; overflow-x: hidden; }
+  ::selection { background: #fff; color: #000; }
+  a:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
   body {
     min-height: 100vh;
     min-height: 100dvh;
@@ -106,7 +117,15 @@
   }
   .buy:hover { background: #000; color: #fff; }
 
+  .img-fade { opacity: 0; transition: opacity .5s; }
+  .img-fade.loaded { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strip-track, .disc-spin { animation: none; }
+  }
+
   @media (max-width: 600px) {
+    header, footer { padding: 16px; }
     .cd, .info { width: 72vw; margin-right: 18vw; }
     main { padding: 48px 16px; }
   }
@@ -131,12 +150,13 @@
 <main>
   <a class="cd" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener" aria-label="Buy Trust on CD">
     <div class="disc"><div class="disc-spin"></div></div>
-    <img class="cover" src="cover.jpg" alt="Trust — Yung M1R CD cover">
+    <img class="cover img-fade" src="cover.jpg" width="800" height="800" onload="this.classList.add('loaded')" alt="Trust — Yung M1R CD cover">
   </a>
   <div class="info">
     <div>
       <div class="title">Trust</div>
       <div class="sub">CD — $10</div>
+      <div class="sub">Ships to US &amp; Canada</div>
     </div>
     <a class="buy" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener">Buy</a>
   </div>
