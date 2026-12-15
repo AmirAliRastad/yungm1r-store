@@ -4,130 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YUNG M1R</title>
-<meta name="description" content="Yung M1r. Music and merch.">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { background: #000; color: #fff; }
+  html, body { background: #000; color: #fff; height: 100%; }
   body {
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 14px;
-    letter-spacing: 0.04em;
+    font-size: 13px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 24px;
   }
   a { color: #fff; text-decoration: none; }
-  a:hover { text-decoration: underline; }
-
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 24px;
-    border-bottom: 1px solid #fff;
-  }
-  .logo { font-weight: 700; font-size: 16px; letter-spacing: 0.12em; }
-  nav a { margin-left: 24px; }
-
-  main { flex: 1; }
-
-  .hero {
-    padding: 120px 24px;
-    border-bottom: 1px solid #fff;
-  }
-  .hero h1 {
-    font-size: clamp(56px, 14vw, 200px);
-    font-weight: 900;
-    line-height: 0.85;
-    letter-spacing: -0.02em;
-  }
-
-  section.block { border-bottom: 1px solid #fff; }
-  .block-head {
-    display: flex;
-    justify-content: space-between;
-    padding: 20px 24px;
-    border-bottom: 1px solid #fff;
-    font-weight: 700;
-  }
-
-  /* product grid — items go here later */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  }
-  .item {
-    border-right: 1px solid #fff;
-    border-bottom: 1px solid #fff;
-    padding: 24px;
-  }
-  .item img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; margin-bottom: 16px; background: #111; }
-  .item .row { display: flex; justify-content: space-between; }
-
-  .empty { padding: 48px 24px; color: #777; }
-
-  footer {
-    display: flex;
-    justify-content: space-between;
-    padding: 20px 24px;
-    font-size: 12px;
-  }
-
-  @media (max-width: 600px) {
-    nav a { margin-left: 16px; }
-    .hero { padding: 72px 24px; }
-  }
 </style>
 </head>
 <body>
-
-<header>
-  <a href="/" class="logo">YUNG M1R</a>
-  <nav>
-    <a href="#music">Music</a>
-    <a href="#merch">Merch</a>
-  </nav>
-</header>
-
-<main>
-  <div class="hero">
-    <h1>YUNG<br>M1R</h1>
-  </div>
-
-  <section class="block" id="music">
-    <div class="block-head"><span>Music</span><span>CDs</span></div>
-    <div class="grid">
-      <!--
-        CD template — copy for each one:
-        <div class="item">
-          <img src="images/cd-name.jpg" alt="CD name">
-          <div class="row"><span>CD name</span><span>$15</span></div>
-        </div>
-      -->
-    </div>
-    <p class="empty">Coming soon</p>
-  </section>
-
-  <section class="block" id="merch">
-    <div class="block-head"><span>Merch</span><span>Apparel</span></div>
-    <div class="grid">
-      <!--
-        Merch template — copy for each item:
-        <div class="item">
-          <img src="images/hoodie.jpg" alt="Black hoodie">
-          <div class="row"><span>Black hoodie</span><span>$60</span></div>
-        </div>
-      -->
-    </div>
-    <p class="empty">Coming soon</p>
-  </section>
-</main>
-
-<footer>
+  <a href="/">YUNG M1R</a>
   <span>youngmir.store</span>
-  <a href="https://open.spotify.com/artist/7h0VHfvO0UhEMXZEmuW2U5" target="_blank" rel="noopener">Spotify</a>
-</footer>
-
 </body>
 </html>
