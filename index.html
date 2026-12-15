@@ -187,6 +187,8 @@
     transition: background .15s, color .15s;
   }
   .add:hover { background: #fff; color: #000; }
+  .add[disabled] { border-color: #333; color: #555; cursor: default; }
+  .add[disabled]:hover { background: none; color: #555; }
   .note { color: #666; margin-top: 28px; font-size: 11px; }
   .skeleton .pic { background: #111; }
 
@@ -381,6 +383,7 @@
       const single = vs.length === 1;
       const card = document.createElement("div");
       card.className = "card";
+      card.dataset.slug = p.slug;
       card.innerHTML = `
         <div class="pic">
           ${main ? `<img src="${main.url}" alt="${esc(look.name)}" loading="lazy">` : ""}
@@ -423,6 +426,45 @@
       grid.appendChild(card);
     });
     $("#merchCount").textContent = String(products.length).padStart(2, "0");
+  }
+
+  // on load: find every size Fourthwall can't sell right now and cross it out.
+  // One test cart with every variant; each failure names one unavailable size,
+  // so this takes (number of sold-out sizes + 1) requests.
+  async function checkStock() {
+    let ids = products.flatMap((p) => (p.variants || []).map((v) => v.id)).filter((id) => !soldOut.has(id));
+    for (let i = 0; i < 40 && ids.length; i++) {
+      try {
+        const r = await fetch(`${API}/carts?storefront_token=${TOKEN}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ currency: "USD", items: ids.map((variantId) => ({ variantId, quantity: 1 })) }),
+        });
+        if (r.ok) break;
+        const e = await r.json().catch(() => ({}));
+        if (e.code !== "CART_OFFER_NOT_AVAILABLE" || !e.variantId) break;
+        markOut(e.variantId);
+        ids = ids.filter((id) => id !== e.variantId);
+      } catch (e) { break; }
+    }
+    applyStock();
+  }
+
+  function applyStock() {
+    document.querySelectorAll(".card[data-slug]").forEach((card) => {
+      const p = products.find((x) => x.slug === card.dataset.slug);
+      if (!p) return;
+      const vs = p.variants || [];
+      card.querySelectorAll(".size").forEach((b) => b.classList.toggle("out", soldOut.has(vs[+b.dataset.i].id)));
+      const all = vs.length && vs.every((v) => soldOut.has(v.id));
+      const add = card.querySelector(".add");
+      add.textContent = all ? "Sold out" : "Add to cart";
+      add.disabled = all;
+    });
+    // drop anything in the cart that is no longer available
+    const before = cart.length;
+    cart = cart.filter((l) => !soldOut.has(l.id));
+    if (cart.length !== before) { save(); drawCart(); }
   }
 
   function drawCart() {
@@ -512,6 +554,7 @@
       });
       products = list;
       render();
+      checkStock();
     })
     .catch(() => {
       $("#grid").innerHTML = `<a class="btn" href="${SHOP}" target="_blank" rel="noopener">Shop merch</a>`;
