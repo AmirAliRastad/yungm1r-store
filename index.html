@@ -4,22 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YUNG M1R — TRUST</title>
-<meta name="description" content="Yung M1R — Trust, out now on CD.">
+<meta name="description" content="Yung M1R — Trust, out now on CD. Merch out now.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/icon.png">
 <link rel="apple-touch-icon" href="/icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yungm1r-store.vercel.app/">
 <meta property="og:title" content="YUNG M1R — TRUST">
-<meta property="og:description" content="Out now on CD.">
+<meta property="og:description" content="Out now on CD. Merch out now.">
 <meta property="og:image" content="https://yungm1r-store.vercel.app/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://yungm1r-store.vercel.app/cover.jpg">
+<link rel="preconnect" href="https://storefront-api.fourthwall.com">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { background: #000; color: #fff; overflow-x: hidden; }
   ::selection { background: #fff; color: #000; }
-  a:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+  a:focus-visible, button:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
   body {
     min-height: 100vh;
     min-height: 100dvh;
@@ -31,12 +32,16 @@
     flex-direction: column;
   }
   a { color: #fff; text-decoration: none; }
+  button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
   header, footer {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     padding: 20px 24px;
   }
+  .head-right { display: flex; gap: 28px; align-items: center; }
+  .cart-btn:hover { text-decoration: underline; }
 
   /* scrolling strip */
   .strip {
@@ -48,26 +53,39 @@
   }
   .strip-track {
     display: inline-block;
-    animation: scroll 22s linear infinite;
+    animation: scroll 26s linear infinite;
   }
   .strip-track span { padding: 0 20px; }
   @keyframes scroll { to { transform: translateX(-50%); } }
 
   main {
     flex: 1;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 56px 48px 80px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 72px;
+    align-items: start;
+  }
+  .label {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 64px 24px;
+    justify-content: space-between;
+    color: #888;
+    padding-bottom: 12px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #333;
   }
 
-  /* cd: cover with the disc sliding out */
+  /* ---------- CD ---------- */
+  .music { position: sticky; top: 32px; }
+  .cd-wrap { padding-right: 22%; }
   .cd {
     position: relative;
-    width: min(420px, 70vw);
+    display: block;
+    width: 100%;
     aspect-ratio: 1;
-    margin-right: min(140px, 22vw);
   }
   .disc {
     position: absolute;
@@ -95,36 +113,140 @@
     object-fit: cover;
     box-shadow: 0 0 0 1px #fff;
   }
-
   .info {
-    width: min(420px, 70vw);
-    margin-right: min(140px, 22vw);
     margin-top: 28px;
+    margin-right: 22%;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 16px;
   }
   .title { font-weight: 700; font-size: 15px; }
   .sub { color: #888; margin-top: 4px; }
-  .buy {
+  .btn {
+    display: inline-block;
     background: #fff;
     color: #000;
     font-weight: 700;
     padding: 14px 28px;
     border: 1px solid #fff;
+    text-align: center;
     transition: background .15s, color .15s;
   }
-  .buy:hover { background: #000; color: #fff; }
+  .btn:hover { background: #000; color: #fff; }
+  .btn[disabled] { opacity: .5; cursor: default; }
 
-  .img-fade { opacity: 0; transition: opacity .5s; }
-  .img-fade.loaded { opacity: 1; }
-
+  /* ---------- merch ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 24px;
   }
+  .card .pic {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    background: #e9e9e9;
+    overflow: hidden;
+  }
+  .card .pic img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: opacity .35s;
+  }
+  .card .pic .alt { opacity: 0; }
+  .card .pic:hover .alt { opacity: 1; }
+  .card .row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-weight: 700;
+  }
+  .card .price { font-weight: 400; color: #bbb; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .size {
+    min-width: 38px;
+    padding: 8px 6px;
+    border: 1px solid #444;
+    font-size: 11px;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .size:hover { border-color: #fff; }
+  .size.on { background: #fff; color: #000; border-color: #fff; }
+  .sizes.warn .size { border-color: #fff; }
+  .add {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #fff;
+    font-weight: 700;
+    transition: background .15s, color .15s;
+  }
+  .add:hover { background: #fff; color: #000; }
+  .note { color: #666; margin-top: 28px; font-size: 11px; }
+  .skeleton .pic { background: #111; }
 
+  /* ---------- cart drawer ---------- */
+  .scrim {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.6);
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s;
+    z-index: 10;
+  }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(420px, 100vw);
+    background: #000;
+    border-left: 1px solid #fff;
+    transform: translateX(100%);
+    transition: transform .4s cubic-bezier(.2,.8,.2,1);
+    z-index: 11;
+    display: flex;
+    flex-direction: column;
+  }
+  body.cart-open .scrim { opacity: 1; pointer-events: auto; }
+  body.cart-open .drawer { transform: none; }
+  .drawer-head {
+    display: flex; justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #fff;
+  }
+  .lines { flex: 1; overflow-y: auto; padding: 8px 24px; }
+  .line {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #222;
+    align-items: center;
+  }
+  .line img { width: 72px; height: 96px; object-fit: cover; background: #e9e9e9; display: block; }
+  .line .meta { color: #888; margin-top: 4px; }
+  .qty { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .qty button { width: 24px; height: 24px; border: 1px solid #444; }
+  .qty button:hover { border-color: #fff; }
+  .rm { color: #666; font-size: 11px; }
+  .rm:hover { color: #fff; }
+  .empty { color: #666; padding: 40px 0; }
+  .drawer-foot { padding: 20px 24px 28px; border-top: 1px solid #fff; }
+  .total { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 16px; }
+  .drawer-foot .btn { width: 100%; }
+  .fine { color: #666; font-size: 11px; margin-top: 12px; line-height: 1.5; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; gap: 64px; padding: 40px 24px 64px; }
+    .music { position: static; }
+    .cd-wrap { padding-right: 22%; max-width: 520px; }
+    .info { max-width: 406px; }
+  }
   @media (max-width: 600px) {
     header, footer { padding: 16px; }
-    .cd, .info { width: 72vw; margin-right: 18vw; }
-    main { padding: 48px 16px; }
+    .head-right .domain { display: none; }
+    main { padding: 32px 16px 56px; }
+    .grid { gap: 32px 12px; }
+    .size { min-width: 34px; padding: 7px 4px; }
   }
 </style>
 </head>
@@ -132,31 +254,52 @@
 
 <header>
   <a href="/">YUNG M1R</a>
-  <span>yungm1r.store</span>
+  <div class="head-right">
+    <span class="domain">yungm1r.store</span>
+    <button class="cart-btn" id="cartBtn" aria-label="Open cart">Cart (<span id="count">0</span>)</button>
+  </div>
 </header>
 
 <div class="strip" aria-hidden="true">
   <div class="strip-track">
-    <span>Trust — out now on CD</span><span>Yung M1R</span><span>Trust — out now on CD</span><span>Yung M1R</span>
-    <span>Trust — out now on CD</span><span>Yung M1R</span><span>Trust — out now on CD</span><span>Yung M1R</span>
-    <span>Trust — out now on CD</span><span>Yung M1R</span><span>Trust — out now on CD</span><span>Yung M1R</span>
-    <span>Trust — out now on CD</span><span>Yung M1R</span><span>Trust — out now on CD</span><span>Yung M1R</span>
+    <span>Trust — out now on CD</span><span>Merch out now</span><span>Yung M1R</span>
+    <span>Trust — out now on CD</span><span>Merch out now</span><span>Yung M1R</span>
+    <span>Trust — out now on CD</span><span>Merch out now</span><span>Yung M1R</span>
+    <span>Trust — out now on CD</span><span>Merch out now</span><span>Yung M1R</span>
+    <span>Trust — out now on CD</span><span>Merch out now</span><span>Yung M1R</span>
+    <span>Trust — out now on CD</span><span>Merch out now</span><span>Yung M1R</span>
   </div>
 </div>
 
 <main>
-  <a class="cd" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener" aria-label="Buy Trust on CD">
-    <div class="disc"><div class="disc-spin"></div></div>
-    <img class="cover img-fade" src="cover.jpg" width="800" height="800" onload="this.classList.add('loaded')" alt="Trust — Yung M1R CD cover">
-  </a>
-  <div class="info">
-    <div>
-      <div class="title">Trust</div>
-      <div class="sub">CD — $10</div>
-      <div class="sub">Ships to US &amp; Canada</div>
+  <section class="music">
+    <div class="label"><span>Music</span><span>01</span></div>
+    <div class="cd-wrap">
+      <a class="cd" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener" aria-label="Buy Trust on CD">
+        <div class="disc"><div class="disc-spin"></div></div>
+        <img class="cover" src="cover.jpg" width="1200" height="1200" alt="Trust — Yung M1R CD cover">
+      </a>
     </div>
-    <a class="buy" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener">Buy</a>
-  </div>
+    <div class="info">
+      <div>
+        <div class="title">Trust</div>
+        <div class="sub">CD — $10</div>
+        <div class="sub">Ships to US &amp; Canada</div>
+      </div>
+      <a class="btn" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener">Buy CD</a>
+    </div>
+  </section>
+
+  <section class="merch">
+    <div class="label"><span>Merch</span><span id="merchCount">—</span></div>
+    <div class="grid" id="grid">
+      <div class="card skeleton"><div class="pic"></div></div>
+      <div class="card skeleton"><div class="pic"></div></div>
+      <div class="card skeleton"><div class="pic"></div></div>
+      <div class="card skeleton"><div class="pic"></div></div>
+    </div>
+    <p class="note">Merch is printed to order and ships worldwide. Checkout by Fourthwall.</p>
+  </section>
 </main>
 
 <footer>
@@ -164,5 +307,173 @@
   <a href="https://open.spotify.com/artist/7h0VHfvO0UhEMXZEmuW2U5" target="_blank" rel="noopener">Spotify</a>
 </footer>
 
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="drawer-head"><span>Cart</span><button id="closeCart">Close</button></div>
+  <div class="lines" id="lines"></div>
+  <div class="drawer-foot">
+    <div class="total"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
+    <button class="btn" id="checkout">Checkout</button>
+    <p class="fine">Shipping and tax are added at checkout. The Trust CD is bought separately with the Buy CD button.</p>
+  </div>
+</aside>
+
+<script>
+(() => {
+  const TOKEN = "ptkn_c9155fe3-262d-4698-a651-cb2a0aa7ac7c"; // public Fourthwall storefront token
+  const API = "https://storefront-api.fourthwall.com/v1";
+  const SHOP = "https://yungmerch-shop.fourthwall.com";
+
+  // display order, names, and which photos to show (main, hover)
+  const LOOK = {
+    "hoodie-no-pockets": { name: "Hoodie",      img: [0, 1] },
+    "long-sleeve-tee":   { name: "Long Sleeve", img: [0, 1] },
+    "t-shirt":           { name: "Tee",         img: [0, 8] },   // hover = the one model shot
+    "beanie-3":          { name: "Beanie",      img: [0, 1] },
+  };
+  const ORDER = Object.keys(LOOK);
+
+  const $ = (s) => document.querySelector(s);
+  const money = (n) => "$" + Number(n).toFixed(2);
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+  let products = [];
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem("ym_cart") || "[]"); } catch (e) {}
+  const save = () => { try { localStorage.setItem("ym_cart", JSON.stringify(cart)); } catch (e) {} };
+
+  const sizeOf = (v) => v.attributes?.size?.name || "One size";
+  const priceOf = (v) => v.unitPrice?.value ?? v.price ?? 0;
+
+  function render() {
+    const grid = $("#grid");
+    grid.innerHTML = "";
+    products.forEach((p) => {
+      const look = LOOK[p.slug] || { name: p.name, img: [0, 1] };
+      const imgs = p.images || [];
+      const main = imgs[look.img[0]] || imgs[0];
+      const alt = imgs[look.img[1]];
+      const vs = p.variants || [];
+      const low = Math.min(...vs.map(priceOf));
+      const single = vs.length === 1;
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="pic">
+          ${main ? `<img src="${main.url}" alt="${esc(look.name)}" loading="lazy">` : ""}
+          ${alt ? `<img class="alt" src="${alt.url}" alt="" loading="lazy">` : ""}
+        </div>
+        <div class="row"><span>${esc(look.name)}</span><span class="price">${money(low)}</span></div>
+        <div class="sizes">${vs.map((v, i) =>
+          `<button class="size${single ? " on" : ""}" data-i="${i}">${esc(sizeOf(v))}</button>`).join("")}</div>
+        <button class="add">Add to cart</button>`;
+      let pick = single ? 0 : -1;
+      const priceEl = card.querySelector(".price");
+      card.querySelectorAll(".size").forEach((b) => b.addEventListener("click", () => {
+        pick = +b.dataset.i;
+        card.querySelectorAll(".size").forEach((x) => x.classList.toggle("on", x === b));
+        card.querySelector(".sizes").classList.remove("warn");
+        priceEl.textContent = money(priceOf(vs[pick]));
+      }));
+      const addBtn = card.querySelector(".add");
+      addBtn.addEventListener("click", () => {
+        if (pick < 0) {
+          addBtn.textContent = "Pick a size";
+          card.querySelector(".sizes").classList.add("warn");
+          setTimeout(() => (addBtn.textContent = "Add to cart"), 1400);
+          return;
+        }
+        const v = vs[pick];
+        const line = cart.find((l) => l.id === v.id);
+        if (line) line.qty++;
+        else cart.push({ id: v.id, name: look.name, size: sizeOf(v), price: priceOf(v), img: main?.url || "", qty: 1 });
+        save(); drawCart(); openCart();
+        addBtn.textContent = "Added";
+        setTimeout(() => (addBtn.textContent = "Add to cart"), 1400);
+      });
+      grid.appendChild(card);
+    });
+    $("#merchCount").textContent = String(products.length).padStart(2, "0");
+  }
+
+  function drawCart() {
+    const n = cart.reduce((a, l) => a + l.qty, 0);
+    $("#count").textContent = n;
+    const lines = $("#lines");
+    if (!cart.length) {
+      lines.innerHTML = `<div class="empty">Your cart is empty</div>`;
+    } else {
+      lines.innerHTML = cart.map((l, i) => `
+        <div class="line">
+          <img src="${l.img}" alt="">
+          <div>
+            <div>${esc(l.name)}</div>
+            <div class="meta">${esc(l.size)} — ${money(l.price)}</div>
+            <div class="qty"><button data-d="-1" data-i="${i}" aria-label="Less">−</button><span>${l.qty}</span><button data-d="1" data-i="${i}" aria-label="More">+</button></div>
+          </div>
+          <button class="rm" data-rm="${i}">Remove</button>
+        </div>`).join("");
+    }
+    $("#subtotal").textContent = money(cart.reduce((a, l) => a + l.price * l.qty, 0));
+    $("#checkout").disabled = !cart.length;
+  }
+
+  $("#lines").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.rm !== undefined) cart.splice(+b.dataset.rm, 1);
+    else if (b.dataset.d) {
+      const l = cart[+b.dataset.i];
+      l.qty += +b.dataset.d;
+      if (l.qty < 1) cart.splice(+b.dataset.i, 1);
+    }
+    save(); drawCart();
+  });
+
+  const openCart = () => document.body.classList.add("cart-open");
+  const closeCart = () => document.body.classList.remove("cart-open");
+  $("#cartBtn").addEventListener("click", openCart);
+  $("#closeCart").addEventListener("click", closeCart);
+  $("#scrim").addEventListener("click", closeCart);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCart(); });
+
+  $("#checkout").addEventListener("click", async () => {
+    if (!cart.length) return;
+    const btn = $("#checkout");
+    btn.disabled = true; btn.textContent = "Loading…";
+    const items = cart.map((l) => ({ variantId: l.id, quantity: l.qty }));
+    try {
+      const r = await fetch(`${API}/carts?storefront_token=${TOKEN}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currency: "USD", items }),
+      });
+      if (!r.ok) throw new Error(r.status);
+      const c = await r.json();
+      location.href = `${SHOP}/checkout/?cartCurrency=USD&cartId=${encodeURIComponent(c.id)}`;
+    } catch (e) {
+      // fallback: Fourthwall's direct checkout link
+      location.href = `${SHOP}/cart/checkout?products=` + items.map((i) => `${i.variantId}:${i.quantity}`).join(",");
+    }
+  });
+  window.addEventListener("pageshow", () => { const b = $("#checkout"); b.textContent = "Checkout"; b.disabled = !cart.length; });
+
+  drawCart();
+  fetch(`${API}/collections/all/products?storefront_token=${TOKEN}`)
+    .then((r) => r.json())
+    .then((j) => {
+      const list = (j.results || []).filter((p) => p.state?.type !== "HIDDEN");
+      list.sort((a, b) => {
+        const ia = ORDER.indexOf(a.slug), ib = ORDER.indexOf(b.slug);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+      products = list;
+      render();
+    })
+    .catch(() => {
+      $("#grid").innerHTML = `<a class="btn" href="${SHOP}" target="_blank" rel="noopener">Shop merch</a>`;
+    });
+})();
+</script>
 </body>
 </html>
