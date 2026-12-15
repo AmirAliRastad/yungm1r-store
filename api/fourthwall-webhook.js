@@ -8,10 +8,10 @@
 //
 // Required Vercel environment variables (Project → Settings → Environment Variables):
 //   FOURTHWALL_WEBHOOK_SECRET  secret shown on Fourthwall's webhook settings
-//   FOURTHWALL_CD_PRODUCT_ID   Fourthwall product id of "Trust (CD)"
 //   KUNAKI_USER_ID             Kunaki login email
 //   KUNAKI_PASSWORD            Kunaki password
 // Optional:
+//   FOURTHWALL_CD_PRODUCT_ID   defaults to the "Trust (CD)" product
 //   KUNAKI_PRODUCT_ID          defaults to PX00ZYK2DW (Trust)
 //   KUNAKI_MODE                "LIVE" (default) or "TEST" to dry-run every order
 
@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
   if (event.type !== "ORDER_PLACED") return res.status(200).json({ skipped: event.type });
 
   const order = event.data || {};
-  const cdId = process.env.FOURTHWALL_CD_PRODUCT_ID;
+  const cdId = process.env.FOURTHWALL_CD_PRODUCT_ID || "b5c2788d-8f44-46ff-b79e-4047d251680d";
   const qty = (order.offers || [])
     .filter((o) => o.id === cdId)
     .reduce((n, o) => n + (Number(o.variant?.quantity) || 1), 0);
