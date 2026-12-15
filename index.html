@@ -282,7 +282,7 @@
   <section class="music">
     <div class="label"><span>Music</span><span>01</span></div>
     <div class="cd-wrap">
-      <a class="cd" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener" aria-label="Buy Trust on CD">
+      <a class="cd buy-cd" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener" aria-label="Buy Trust on CD">
         <div class="disc"><div class="disc-spin"></div></div>
         <img class="cover" src="cover.jpg" width="1200" height="1200" alt="Trust — Yung M1R CD cover">
       </a>
@@ -293,7 +293,7 @@
         <div class="sub">CD — $10</div>
         <div class="sub">Ships to US &amp; Canada</div>
       </div>
-      <a class="btn" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener">Buy CD</a>
+      <a class="btn buy-cd" id="buyCd" href="https://kunaki.com/Sales.asp?PID=PX00ZYK2DW&amp;PP=1" target="_blank" rel="noopener">Buy CD</a>
     </div>
   </section>
 
@@ -322,7 +322,7 @@
     <div class="total"><span>Subtotal</span><span id="subtotal">$0.00</span></div>
     <p class="cart-msg" id="cartMsg" role="status"></p>
     <button class="btn" id="checkout">Checkout</button>
-    <p class="fine">Shipping and tax are added at checkout. The Trust CD is bought separately with the Buy CD button.</p>
+    <p class="fine">Shipping and tax are added at checkout. The CD ships to the US &amp; Canada only.</p>
   </div>
 </aside>
 
@@ -331,6 +331,8 @@
   const TOKEN = "ptkn_c9155fe3-262d-4698-a651-cb2a0aa7ac7c"; // public Fourthwall storefront token
   const API = "https://storefront-api.fourthwall.com/v1";
   const SHOP = "https://yungmerch-shop.fourthwall.com";
+  const CD_ID = "b5c2788d-8f44-46ff-b79e-4047d251680d"; // "Trust (CD)" in Fourthwall
+  let cd = null; // filled in once the CD product is public
 
   // display order, names, and which photos to show (main, hover)
   const LOOK = {
@@ -433,7 +435,7 @@
   // One test cart with every variant; each failure names one unavailable size,
   // so this takes (number of sold-out sizes + 1) requests.
   async function checkStock() {
-    let ids = products.flatMap((p) => (p.variants || []).map((v) => v.id)).filter((id) => !soldOut.has(id));
+    let ids = products.concat(cd ? [cd] : []).flatMap((p) => (p.variants || []).map((v) => v.id)).filter((id) => !soldOut.has(id));
     for (let i = 0; i < 40 && ids.length; i++) {
       try {
         const r = await fetch(`${API}/carts?storefront_token=${TOKEN}`, {
@@ -466,6 +468,29 @@
     const before = cart.length;
     cart = cart.filter((l) => !soldOut.has(l.id));
     if (cart.length !== before) { save(); drawCart(); }
+  }
+
+  // Trust CD: once it's live in Fourthwall, Buy CD adds it to the same cart
+  function setupCd() {
+    const v = (cd.variants || [])[0];
+    if (!v) return;
+    const btn = $("#buyCd");
+    btn.textContent = "Add to cart";
+    document.querySelectorAll(".buy-cd").forEach((a) => {
+      a.removeAttribute("target");
+      a.addEventListener("click", async (e) => {
+        e.preventDefault();
+        if (soldOut.has(v.id)) { btn.textContent = "Sold out"; return; }
+        btn.textContent = "Adding…";
+        if (!(await available(v.id))) { btn.textContent = "Sold out"; return; }
+        const line = cart.find((l) => l.id === v.id);
+        if (line) line.qty++;
+        else cart.push({ id: v.id, name: "Trust", size: "CD", price: priceOf(v), img: "cover.jpg", qty: 1 });
+        save(); drawCart(); openCart();
+        btn.textContent = "Added";
+        setTimeout(() => (btn.textContent = "Add to cart"), 1600);
+      });
+    });
   }
 
   function drawCart() {
@@ -553,7 +578,9 @@
         const ia = ORDER.indexOf(a.slug), ib = ORDER.indexOf(b.slug);
         return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
       });
-      products = list;
+      cd = list.find((p) => p.id === CD_ID) || null;
+      products = list.filter((p) => p.id !== CD_ID);
+      if (cd) setupCd();
       render();
       checkStock();
     })
