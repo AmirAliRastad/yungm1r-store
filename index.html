@@ -157,6 +157,7 @@
   }
   .card .pic .alt { opacity: 0; }
   .card .pic:hover .alt { opacity: 1; }
+  .card .pic .slide { position: absolute; inset: 0; transition: transform .75s cubic-bezier(.77, 0, .18, 1); will-change: transform; }
   .card .row {
     display: flex;
     justify-content: space-between;
@@ -406,6 +407,7 @@
   }
   const priceOf = (v) => v.unitPrice?.value ?? v.price ?? 0;
 
+  let swapIndex = 0;
   function render() {
     const grid = $("#grid");
     grid.innerHTML = "";
@@ -420,7 +422,7 @@
       const low = Math.min(...all.map(priceOf));
       card.innerHTML = `
         <div class="pic"></div>
-        <div class="row"><span>${esc(look.name)}</span><span class="price">${money(low)}</span></div>
+        <div class="row"><span>${esc(look.name)}</span><span class="price">${money(Math.min(...colors[0].variants.map(priceOf)))}</span></div>
         ${colors.length > 1 ? `<div class="colors">${colors.map((c, i) =>
           `<button class="color${i === 0 ? " on" : ""}" data-c="${i}">${esc(c.name)}</button>`).join("")}</div>` : ""}
         <div class="sizes"></div>
@@ -435,11 +437,25 @@
         const c = cur(), im = c.images || [];
         return c.own ? (im[look.img[0]] || im[0]) : im[0];
       };
-      const drawPic = () => {
+      const drawPic = (animate) => {
         const c = cur(), im = c.images || [];
         const main = mainImg();
         const alt = c.own ? im[look.img[1]] : im[1];
-        pic.innerHTML = `${main ? `<img src="${main.url}" alt="${esc(look.name)}" loading="lazy">` : ""}${alt ? `<img class="alt" src="${alt.url}" alt="" loading="lazy">` : ""}`;
+        const slide = document.createElement("div");
+        slide.className = "slide";
+        slide.innerHTML = `${main ? `<img src="${main.url}" alt="${esc(look.name)}${c.name ? " — " + esc(c.name) : ""}">` : ""}${alt ? `<img class="alt" src="${alt.url}" alt="" loading="lazy">` : ""}`;
+        const prev = pic.querySelectorAll(".slide");
+        if (!animate || !prev.length) {
+          pic.innerHTML = ""; pic.appendChild(slide); return;
+        }
+        // swap: new colour pushes the old one out to the left
+        slide.style.transform = "translateX(100%)";
+        pic.appendChild(slide);
+        slide.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          slide.style.transform = "translateX(0)";
+          prev.forEach((p) => { p.style.transform = "translateX(-100%)"; setTimeout(() => p.remove(), 800); });
+        });
       };
       const drawSizes = () => {
         const vs = cur().variants;
@@ -458,11 +474,28 @@
         addBtn.textContent = allOut ? "Sold out" : "Add to cart";
         addBtn.disabled = !!allOut;
       };
-      card.querySelectorAll(".color").forEach((b) => b.addEventListener("click", () => {
-        ci = +b.dataset.c;
-        card.querySelectorAll(".color").forEach((x) => x.classList.toggle("on", x === b));
-        drawPic(); drawSizes();
-      }));
+      const setColor = (i, animate) => {
+        ci = i;
+        card.querySelectorAll(".color").forEach((x) => x.classList.toggle("on", +x.dataset.c === i));
+        priceEl.textContent = money(Math.min(...cur().variants.map(priceOf)));
+        drawPic(animate); drawSizes();
+      };
+      card.querySelectorAll(".color").forEach((b) => b.addEventListener("click", () => setColor(+b.dataset.c, true)));
+      // Black and White take turns on their own until the shopper touches the card,
+      // so both colours are seen. Hover pauses it; any click locks the current colour.
+      if (colors.length > 1) {
+        let paused = false, locked = false;
+        card.addEventListener("pointerenter", () => (paused = true));
+        card.addEventListener("pointerleave", () => (paused = false));
+        card.addEventListener("click", () => (locked = true));
+        const delay = 450 * swapIndex++;
+        setTimeout(() => setInterval(() => {
+          if (paused || locked || document.hidden) return;
+          setColor((ci + 1) % colors.length, true);
+        }, 3200), delay);
+        // warm the other colour's photo so the first swap is instant
+        colors.slice(1).forEach((c) => { const u = (c.images || [])[0]?.url; if (u) new Image().src = u; });
+      }
       card._redraw = drawSizes;
       drawPic(); drawSizes();
       const flash = (t) => { addBtn.textContent = t; setTimeout(() => (addBtn.textContent = "Add to cart"), 1600); };
