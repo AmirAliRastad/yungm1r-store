@@ -341,9 +341,9 @@
 
   // display order, names, and which photos to show (main, hover)
   const LOOK = {
-    "hoodie":            { name: "Hoodie",      img: [0, 1] },   // main hoodie (AS Colour Relaxed)
+    "hoodie":            { name: "Hoodie",      img: [0, 6] },   // main hoodie; hover = model shot (back mockup garbles the sleeve text)
     "hoodie-no-pockets": { name: "Hoodie",      img: [0, 1] },
-    "long-sleeve-tee":   { name: "Long Sleeve", img: [0, 1] },
+    "long-sleeve-tee":   { name: "Long Sleeve", img: [0, 4] },   // hover = model shot
     "t-shirt":           { name: "Tee",         img: [0, 8] },   // hover = the one model shot
     "beanie-3":          { name: "Beanie",      img: [0, 1] },
   };
@@ -441,7 +441,7 @@
       const drawPic = (animate) => {
         const c = cur(), im = c.images || [];
         const main = mainImg();
-        const alt = c.own ? im[look.img[1]] : im[1];
+        const alt = im[look.img[1]] || im[1];
         const slide = document.createElement("div");
         slide.className = "slide";
         slide.innerHTML = `${main ? `<img src="${main.url}" alt="${esc(look.name)}${c.name ? " — " + esc(c.name) : ""}">` : ""}${alt ? `<img class="alt" src="${alt.url}" alt="" loading="lazy">` : ""}`;
