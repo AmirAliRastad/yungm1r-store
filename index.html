@@ -341,6 +341,7 @@
 
   // display order, names, and which photos to show (main, hover)
   const LOOK = {
+    "hoodie":            { name: "Hoodie",      img: [0, 1] },   // main hoodie (AS Colour Relaxed)
     "hoodie-no-pockets": { name: "Hoodie",      img: [0, 1] },
     "long-sleeve-tee":   { name: "Long Sleeve", img: [0, 1] },
     "t-shirt":           { name: "Tee",         img: [0, 8] },   // hover = the one model shot
@@ -665,6 +666,8 @@
       });
       cd = list.find((p) => p.id === CD_ID) || null;
       products = groupColors(list.filter((p) => p.id !== CD_ID));
+      // the new hoodie replaces the old no-pockets one once Fourthwall lists it
+      if (products.some((p) => p.slug === "hoodie")) products = products.filter((p) => p.slug !== "hoodie-no-pockets");
       if (cd) setupCd();
       render();
       checkStock();
