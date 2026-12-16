@@ -164,6 +164,10 @@
     font-weight: 700;
   }
   .card .price { font-weight: 400; color: #bbb; }
+  .colors { display: flex; gap: 6px; margin-top: 12px; }
+  .color { border: 1px solid #333; padding: 7px 10px; font-size: 11px; transition: border-color .15s, background .15s, color .15s; }
+  .color:hover { border-color: #fff; }
+  .color.on { background: #fff; color: #000; border-color: #fff; }
   .sizes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .size {
     min-width: 38px;
@@ -371,6 +375,35 @@
   const save = () => { try { localStorage.setItem("ym_cart", JSON.stringify(cart)); } catch (e) {} };
 
   const sizeOf = (v) => v.attributes?.size?.name || "One size";
+  const colorOf = (v) => v.attributes?.color?.name || "";
+
+  // Build p.colors = [{ name, variants, images }] for each product.
+  // A colour can come from the product's own variants, or from a separate
+  // product whose slug/name is the base product + "white" (e.g. "t-shirt-white").
+  function groupColors(list) {
+    const isTwin = (p, base) => p !== base && p.slug.startsWith(base.slug) && /white/i.test(p.slug + " " + p.name);
+    const twins = new Set();
+    list.forEach((p) => {
+      const byColor = new Map();
+      (p.variants || []).forEach((v) => {
+        const c = colorOf(v) || "Black";
+        if (!byColor.has(c)) byColor.set(c, []);
+        byColor.get(c).push(v);
+      });
+      p.colors = [...byColor].map(([name, variants]) => {
+        const vim = variants.flatMap((v) => v.images || []);
+        return { name, variants, images: byColor.size > 1 && vim.length ? vim : (p.images || []), own: byColor.size === 1 };
+      });
+      list.forEach((t) => {
+        if (isTwin(t, p)) {
+          twins.add(t);
+          p.colors.push({ name: "White", variants: t.variants || [], images: t.images || [], own: false });
+        }
+      });
+      p.colors.sort((a, b) => (a.name === "Black" ? -1 : b.name === "Black" ? 1 : 0));
+    });
+    return list.filter((p) => !twins.has(p));
+  }
   const priceOf = (v) => v.unitPrice?.value ?? v.price ?? 0;
 
   function render() {
@@ -378,38 +411,65 @@
     grid.innerHTML = "";
     products.forEach((p) => {
       const look = LOOK[p.slug] || { name: p.name, img: [0, 1] };
-      const imgs = p.images || [];
-      const main = imgs[look.img[0]] || imgs[0];
-      const alt = imgs[look.img[1]];
-      const vs = p.variants || [];
-      const low = Math.min(...vs.map(priceOf));
-      const single = vs.length === 1;
+      const colors = p.colors && p.colors.length ? p.colors : [{ name: "", variants: p.variants || [], images: p.images || [], own: true }];
+      let ci = 0;
       const card = document.createElement("div");
       card.className = "card";
       card.dataset.slug = p.slug;
+      const all = colors.flatMap((c) => c.variants);
+      const low = Math.min(...all.map(priceOf));
       card.innerHTML = `
-        <div class="pic">
-          ${main ? `<img src="${main.url}" alt="${esc(look.name)}" loading="lazy">` : ""}
-          ${alt ? `<img class="alt" src="${alt.url}" alt="" loading="lazy">` : ""}
-        </div>
+        <div class="pic"></div>
         <div class="row"><span>${esc(look.name)}</span><span class="price">${money(low)}</span></div>
-        <div class="sizes">${vs.map((v, i) =>
-          `<button class="size${single ? " on" : ""}" data-i="${i}">${esc(sizeOf(v))}</button>`).join("")}</div>
+        ${colors.length > 1 ? `<div class="colors">${colors.map((c, i) =>
+          `<button class="color${i === 0 ? " on" : ""}" data-c="${i}">${esc(c.name)}</button>`).join("")}</div>` : ""}
+        <div class="sizes"></div>
         <button class="add">Add to cart</button>`;
-      let pick = single ? 0 : -1;
+      const pic = card.querySelector(".pic");
+      const sizesEl = card.querySelector(".sizes");
       const priceEl = card.querySelector(".price");
-      card.querySelectorAll(".size").forEach((b) => b.addEventListener("click", () => {
-        pick = +b.dataset.i;
-        card.querySelectorAll(".size").forEach((x) => x.classList.toggle("on", x === b));
-        card.querySelector(".sizes").classList.remove("warn");
-        priceEl.textContent = money(priceOf(vs[pick]));
-      }));
       const addBtn = card.querySelector(".add");
+      let pick = -1;
+      const cur = () => colors[ci];
+      const mainImg = () => {
+        const c = cur(), im = c.images || [];
+        return c.own ? (im[look.img[0]] || im[0]) : im[0];
+      };
+      const drawPic = () => {
+        const c = cur(), im = c.images || [];
+        const main = mainImg();
+        const alt = c.own ? im[look.img[1]] : im[1];
+        pic.innerHTML = `${main ? `<img src="${main.url}" alt="${esc(look.name)}" loading="lazy">` : ""}${alt ? `<img class="alt" src="${alt.url}" alt="" loading="lazy">` : ""}`;
+      };
+      const drawSizes = () => {
+        const vs = cur().variants;
+        const single = vs.length === 1;
+        pick = single ? 0 : -1;
+        card._vs = vs;
+        sizesEl.innerHTML = vs.map((v, i) =>
+          `<button class="size${single ? " on" : ""}${soldOut.has(v.id) ? " out" : ""}" data-i="${i}">${esc(sizeOf(v))}</button>`).join("");
+        sizesEl.querySelectorAll(".size").forEach((b) => b.addEventListener("click", () => {
+          pick = +b.dataset.i;
+          sizesEl.querySelectorAll(".size").forEach((x) => x.classList.toggle("on", x === b));
+          sizesEl.classList.remove("warn");
+          priceEl.textContent = money(priceOf(vs[pick]));
+        }));
+        const allOut = vs.length && vs.every((v) => soldOut.has(v.id));
+        addBtn.textContent = allOut ? "Sold out" : "Add to cart";
+        addBtn.disabled = !!allOut;
+      };
+      card.querySelectorAll(".color").forEach((b) => b.addEventListener("click", () => {
+        ci = +b.dataset.c;
+        card.querySelectorAll(".color").forEach((x) => x.classList.toggle("on", x === b));
+        drawPic(); drawSizes();
+      }));
+      card._redraw = drawSizes;
+      drawPic(); drawSizes();
       const flash = (t) => { addBtn.textContent = t; setTimeout(() => (addBtn.textContent = "Add to cart"), 1600); };
-      card.querySelectorAll(".size").forEach((b) => { if (soldOut.has(vs[+b.dataset.i].id)) b.classList.add("out"); });
       addBtn.addEventListener("click", async () => {
+        const vs = cur().variants;
         if (pick < 0) {
-          card.querySelector(".sizes").classList.add("warn");
+          sizesEl.classList.add("warn");
           return flash("Pick a size");
         }
         const v = vs[pick];
@@ -417,12 +477,13 @@
         addBtn.textContent = "Adding…";
         const ok = await available(v.id);
         if (!ok) {
-          card.querySelectorAll(".size")[pick].classList.add("out");
+          sizesEl.querySelectorAll(".size")[pick].classList.add("out");
           return flash("Sold out");
         }
+        const name = colors.length > 1 ? `${look.name} — ${cur().name}` : look.name;
         const line = cart.find((l) => l.id === v.id);
         if (line) line.qty++;
-        else cart.push({ id: v.id, name: look.name, size: sizeOf(v), price: priceOf(v), img: main?.url || "", qty: 1 });
+        else cart.push({ id: v.id, name, size: sizeOf(v), price: priceOf(v), img: mainImg()?.url || "", qty: 1 });
         save(); drawCart(); openCart();
         flash("Added");
       });
@@ -435,7 +496,7 @@
   // One test cart with every variant; each failure names one unavailable size,
   // so this takes (number of sold-out sizes + 1) requests.
   async function checkStock() {
-    let ids = products.concat(cd ? [cd] : []).flatMap((p) => (p.variants || []).map((v) => v.id)).filter((id) => !soldOut.has(id));
+    let ids = products.flatMap((p) => (p.colors || [{ variants: p.variants || [] }]).flatMap((c) => c.variants)).concat(cd ? cd.variants || [] : []).map((v) => v.id).filter((id) => !soldOut.has(id));
     for (let i = 0; i < 40 && ids.length; i++) {
       try {
         const r = await fetch(`${API}/carts?storefront_token=${TOKEN}`, {
@@ -454,16 +515,7 @@
   }
 
   function applyStock() {
-    document.querySelectorAll(".card[data-slug]").forEach((card) => {
-      const p = products.find((x) => x.slug === card.dataset.slug);
-      if (!p) return;
-      const vs = p.variants || [];
-      card.querySelectorAll(".size").forEach((b) => b.classList.toggle("out", soldOut.has(vs[+b.dataset.i].id)));
-      const all = vs.length && vs.every((v) => soldOut.has(v.id));
-      const add = card.querySelector(".add");
-      add.textContent = all ? "Sold out" : "Add to cart";
-      add.disabled = all;
-    });
+    document.querySelectorAll(".card[data-slug]").forEach((card) => { if (card._redraw) card._redraw(); });
     // drop anything in the cart that is no longer available
     const before = cart.length;
     cart = cart.filter((l) => !soldOut.has(l.id));
@@ -579,7 +631,7 @@
         return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
       });
       cd = list.find((p) => p.id === CD_ID) || null;
-      products = list.filter((p) => p.id !== CD_ID);
+      products = groupColors(list.filter((p) => p.id !== CD_ID));
       if (cd) setupCd();
       render();
       checkStock();
